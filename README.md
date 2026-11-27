@@ -1,5 +1,19 @@
 # 🎬 arrstack-mcp
 
+> **quietsnow fork.** Same server as [CT4nk3r/arrstack-mcp](https://github.com/CT4nk3r/arrstack-mcp),
+> plus three apps upstream doesn't cover — **Bazarr**, **Cleanuparr** and **Trailarr** — each with a
+> read-only `<app>_status` tool and an `<app>_api` tool that calls any endpoint of that app's own REST
+> API ([`arrstack_mcp/extras.py`](arrstack_mcp/extras.py)). Guard rails on `<app>_api`: paths can't
+> leave the app's API root; login, password, account and API-key endpoints and any credential field in a
+> request are refused; sections that hold credentials (Cleanuparr download clients/*arr instances/notifications,
+> Trailarr connections) are read-only; `DELETE` follows `ALLOW_DESTRUCTIVE`; credentials in responses come
+> back as `<redacted>`, and a request containing `<redacted>` is refused so secrets can't be overwritten.
+>
+> Deployment: [`docker-compose.portainer.yml`](docker-compose.portainer.yml) (Portainer stack from Git,
+> loopback-only port, behind Cloudflare Access). [`sync-upstream.yml`](.github/workflows/sync-upstream.yml)
+> merges upstream daily and pushes only when the tests pass.
+
+
 An [MCP](https://modelcontextprotocol.io/) server that gives AI assistants configurable access to homelab media and game services.
 
 Works with **Claude Desktop**, **Cursor**, **VS Code Copilot**, **OpenClaw**, and any other MCP-compatible client.
@@ -287,6 +301,12 @@ stop the server at startup with a list of every problem.
 | `BOOKSHELF_API_KEY` | If Bookshelf | Bookshelf API key (Settings → General) |
 | `SEERR_URL` | No | Seerr / Overseerr / Jellyseerr base URL (e.g. `http://localhost:5055`) |
 | `SEERR_API_KEY` | If Seerr | Seerr API key (Settings → General) |
+| `BAZARR_URL` | No | Bazarr base URL (e.g. `http://localhost:6767`) |
+| `BAZARR_API_KEY` | If Bazarr | Bazarr API key (Settings → General → Security) |
+| `CLEANUPARR_URL` | No | Cleanuparr base URL (e.g. `http://localhost:11011`) |
+| `CLEANUPARR_API_KEY` | If Cleanuparr | Cleanuparr API key (Settings → Account) |
+| `TRAILARR_URL` | No | Trailarr base URL (e.g. `http://localhost:7889`) |
+| `TRAILARR_API_KEY` | If Trailarr | Trailarr API key (Settings → About) |
 | `ARD_ENABLED` | No | Agentic Resource Discovery publishing: `auto` (default; on for HTTP transports), `true`, or `false` |
 | `ARD_PUBLIC_URL` | No | Public base URL clients reach this server at (e.g. `https://arrstack.example.com`); advertises an absolute connection endpoint inside the card. Leave blank if the server is private. |
 | `ARD_DOMAIN` | No | Publisher domain for the `urn:air` logical identifier (defaults to the host of `ARD_PUBLIC_URL`, else `localhost`) |

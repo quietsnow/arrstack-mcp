@@ -135,6 +135,13 @@ BOOKSHELF_URL = SETTINGS["BOOKSHELF_URL"].rstrip("/")
 BOOKSHELF_API_KEY = SETTINGS["BOOKSHELF_API_KEY"]
 SEERR_URL = SETTINGS["SEERR_URL"].rstrip("/")
 SEERR_API_KEY = SETTINGS["SEERR_API_KEY"]
+# quietsnow fork additions (tools live in extras.py; kept here so _redact masks the keys)
+BAZARR_URL = SETTINGS["BAZARR_URL"].rstrip("/")
+BAZARR_API_KEY = SETTINGS["BAZARR_API_KEY"]
+CLEANUPARR_URL = SETTINGS["CLEANUPARR_URL"].rstrip("/")
+CLEANUPARR_API_KEY = SETTINGS["CLEANUPARR_API_KEY"]
+TRAILARR_URL = SETTINGS["TRAILARR_URL"].rstrip("/")
+TRAILARR_API_KEY = SETTINGS["TRAILARR_API_KEY"]
 ENABLED_SERVICES = SETTINGS["ENABLED_SERVICES"]
 INSTRUCTION_PRESETS = SETTINGS["INSTRUCTION_PRESETS"]
 EXTRA_INSTRUCTIONS = SETTINGS["EXTRA_INSTRUCTIONS"]
@@ -179,6 +186,8 @@ _BASE_INSTRUCTIONS = (
     "Homelab media stack tools for Sonarr (TV), Radarr (Movies), Lidarr (Music), "
     "Prowlarr (Indexers), qBittorrent, RDTClient and SABnzbd (Downloads), Jellyfin (Streaming), "
     "Seerr (Media requests), Bookshelf (Books), RomM (ROM library), and GameVault (PC game library). "
+    "Bazarr (Subtitles), Cleanuparr (download queue cleanup) and Trailarr (Trailers) are reached through "
+    "their *_status and *_api tools, which call each app's own REST API. "
     "Use these tools to search, add, and manage media and game libraries."
 )
 
@@ -4015,6 +4024,12 @@ def bookshelf_search_missing() -> str:
     if isinstance(result, dict):
         return "🔍 Search triggered for all missing books."
     return str(result)
+
+
+# ── quietsnow fork additions ──
+# Generic API tools for Bazarr, Cleanuparr and Trailarr live in their own module so
+# upstream merges rarely conflict. Imported here, after the helpers they use exist.
+from . import extras  # noqa: E402,F401
 
 
 # ── Entrypoint ──

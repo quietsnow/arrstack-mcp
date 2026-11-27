@@ -241,6 +241,28 @@ SERVICES: dict[str, Service] = {
             5055, ("seerr", "jellyseerr", "overseerr"), "Settings → General → API Key",
             group="Movies & TV",
         ),
+        # ── quietsnow fork additions: generic API access (see arrstack_mcp/extras.py) ──
+        Service(
+            "bazarr", "Bazarr", "Subtitles", "bazarr_",
+            (_url("BAZARR_URL", "Bazarr", 6767),
+             _api_key("BAZARR_API_KEY", "Bazarr", "Settings → General → Security")),
+            6767, ("bazarr",), "Settings → General → Security → API Key",
+            group="Movies & TV",
+        ),
+        Service(
+            "cleanuparr", "Cleanuparr", "Download queue cleanup", "cleanuparr_",
+            (_url("CLEANUPARR_URL", "Cleanuparr", 11011),
+             _api_key("CLEANUPARR_API_KEY", "Cleanuparr", "Settings → Account")),
+            11011, ("cleanuparr",), "Settings → Account → API Key",
+            group="Downloads",
+        ),
+        Service(
+            "trailarr", "Trailarr", "Trailers", "trailarr_",
+            (_url("TRAILARR_URL", "Trailarr", 7889),
+             _api_key("TRAILARR_API_KEY", "Trailarr", "Settings → About")),
+            7889, ("trailarr",), "Settings → About → API Key",
+            group="Movies & TV",
+        ),
     )
 }
 

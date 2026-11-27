@@ -96,11 +96,33 @@ def _looks_seerr(client, base):
     return isinstance(data, dict) and "version" in data and "commitTag" in data
 
 
+def _looks_bazarr(client, base):
+    # /api/system/ping is unauthenticated; the swagger basePath tells Bazarr apart from others.
+    data = _json(client.get(f"{base}/api/system/ping"))
+    if not (isinstance(data, dict) and str(data.get("status", "")).upper() == "OK"):
+        return False
+    spec = _json(client.get(f"{base}/api/swagger.json"))
+    return isinstance(spec, dict) and spec.get("basePath") == "/api"
+
+
+def _looks_cleanuparr(client, base):
+    health = client.get(f"{base}/health")
+    if health.status_code != 200 or health.text.strip().lower() != "healthy":
+        return False
+    return client.get(f"{base}/api/status").status_code in (200, 401)
+
+
+def _looks_trailarr(client, base):
+    spec = _json(client.get(f"{base}/api/v1/openapi.json"))
+    return isinstance(spec, dict) and "trailarr" in str((spec.get("info") or {}).get("title", "")).lower()
+
+
 FINGERPRINTS: dict[str, Callable[[httpx.Client, str], bool]] = {
     **{key: _looks_arr for key in _ARR_BASED},
     "qbittorrent": _looks_qbt, "rdtclient": _looks_qbt, "sabnzbd": _looks_sab,
     "jellyfin": _looks_jellyfin, "romm": _looks_romm, "gamevault": _looks_gamevault,
     "seerr": _looks_seerr,
+    "bazarr": _looks_bazarr, "cleanuparr": _looks_cleanuparr, "trailarr": _looks_trailarr,
 }
 
 

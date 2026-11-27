@@ -1,0 +1,51 @@
+# Portainer stack for BIBZERZ (quietsnow fork). Deploy from Git:
+#   Repository: https://github.com/quietsnow/arrstack-mcp   Compose path: docker-compose.portainer.yml
+# Fill the ${...} values in the stack's environment variables; nothing secret lives in this file.
+# Published on the NAS loopback only; cloudflared (host network) exposes it as
+# https://arrstack-mcp.tiellium.com/mcp, behind Cloudflare Access and the mcp.tiellium.com portal.
+services:
+  arrstack-mcp:
+    build: .
+    pull_policy: build
+    container_name: arrstack-mcp
+    command: ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8766"]
+    environment:
+      # Host header cloudflared forwards, plus local checks from the NAS itself.
+      - MCP_ALLOWED_HOSTS=arrstack-mcp.tiellium.com,localhost:*,127.0.0.1:*
+      # Start additive-only: no tool can delete downloads, files, or (via the *_api tools) anything else.
+      - ALLOW_DESTRUCTIVE=${ALLOW_DESTRUCTIVE:-false}
+      - ENABLED_SERVICES=auto
+      # Keys come from the stack's environment variables, so the web setup page and
+      # the public discovery card stay off.
+      - SETUP_UI=false
+      - ARD_ENABLED=false
+      - LOG_LEVEL=INFO
+      - SONARR_URL=http://10.1.1.14:8989
+      - SONARR_API_KEY=${SONARR_API_KEY}
+      - RADARR_URL=http://10.1.1.14:8310
+      - RADARR_API_KEY=${RADARR_API_KEY}
+      - LIDARR_URL=http://10.1.1.14:8686
+      - LIDARR_API_KEY=${LIDARR_API_KEY}
+      - PROWLARR_URL=http://10.1.1.14:9696
+      - PROWLARR_API_KEY=${PROWLARR_API_KEY}
+      - QBT_URL=http://10.1.1.14:8095
+      - QBT_USER=${QBT_USER:-admin}
+      - QBT_PASS=${QBT_PASS}
+      - JELLYFIN_URL=http://10.1.1.14:8096
+      - JELLYFIN_API_KEY=${JELLYFIN_API_KEY}
+      - SEERR_URL=http://10.1.1.14:5055
+      - SEERR_API_KEY=${SEERR_API_KEY}
+      - BAZARR_URL=http://10.1.1.14:6767
+      - BAZARR_API_KEY=${BAZARR_API_KEY}
+      - CLEANUPARR_URL=http://10.1.1.14:11011
+      - CLEANUPARR_API_KEY=${CLEANUPARR_API_KEY}
+      - TRAILARR_URL=http://10.1.1.14:7889
+      - TRAILARR_API_KEY=${TRAILARR_API_KEY}
+    ports:
+      - "127.0.0.1:8766:8766"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

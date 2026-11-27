@@ -1,0 +1,66 @@
+name: Sync upstream
+
+# Daily: merge CT4nk3r/arrstack-mcp into this fork, run the full test suite, and push
+# only if it passes. Portainer's Git polling then rebuilds the BIBZERZ stack from main,
+# so an upstream change that breaks the fork additions never reaches the NAS.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Merge upstream
+        id: merge
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git remote add upstream https://github.com/CT4nk3r/arrstack-mcp.git
+          git fetch upstream
+          before=$(git rev-parse HEAD)
+          if ! git merge upstream/main --no-edit; then
+            git merge --abort
+            echo "::error::Upstream no longer merges cleanly; merge it by hand."
+            exit 1
+          fi
+          # GITHUB_TOKEN can't push changes under .github/workflows, and this fork keeps
+          # only tests.yml and this file. Keep our copies and drop upstream's additions.
+          wf=$(git diff --name-only "$before" HEAD -- .github/workflows)
+          if [ -n "$wf" ]; then
+            echo "::warning::Upstream changed workflow files that were not synced: $(echo $wf)"
+            added=$(git diff --name-only --diff-filter=A "$before" HEAD -- .github/workflows)
+            git checkout "$before" -- .github/workflows
+            if [ -n "$added" ]; then git rm -q $added; fi
+            git commit -q --amend --no-edit
+          fi
+          if [ "$before" != "$(git rev-parse HEAD)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-python@v5
+        if: steps.merge.outputs.changed == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Test the merged result
+        if: steps.merge.outputs.changed == 'true'
+        run: |
+          pip install -r requirements-dev.txt
+          pip install --no-deps -e .
+          python -m unittest discover -s tests
+
+      - name: Push
+        if: steps.merge.outputs.changed == 'true'
+        run: git push

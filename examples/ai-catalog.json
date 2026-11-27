@@ -30,6 +30,8 @@
         "self-hosted"
       ],
       "capabilities": [
+        "bazarr_api",
+        "bazarr_status",
         "bookshelf_get_author",
         "bookshelf_health",
         "bookshelf_list_authors",
@@ -42,6 +44,8 @@
         "bookshelf_search_book",
         "bookshelf_search_missing",
         "bookshelf_wanted_missing",
+        "cleanuparr_api",
+        "cleanuparr_status",
         "gamevault_get_game",
         "gamevault_list_games",
         "gamevault_random_game",
@@ -157,7 +161,9 @@
         "sonarr_set_quality_profile_qualities",
         "sonarr_set_series_tags",
         "sonarr_upcoming",
-        "sonarr_update_series"
+        "sonarr_update_series",
+        "trailarr_api",
+        "trailarr_status"
       ],
       "representativeQueries": [
         "add the movie Inception to my Radarr library",

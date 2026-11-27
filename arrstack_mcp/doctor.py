@@ -202,11 +202,55 @@ def _probe_seerr(service, values, client):
     return version, ""
 
 
+# ── quietsnow fork additions ──
+
+
+def _probe_bazarr(service, values, client):
+    url = values[service.url.env]
+    response = _request(client, "GET", f"{url}/api/system/status",
+                        headers={"X-API-KEY": values["BAZARR_API_KEY"]})
+    _expect_ok(response, service, f"BAZARR_API_KEY ({service.key_help})")
+    data = _json(response, service.name)
+    inner = data.get("data") if isinstance(data, dict) else None
+    if not isinstance(inner, dict) or "bazarr_version" not in inner:
+        raise ProbeFailed("this URL does not look like Bazarr: check BAZARR_URL")
+    return str(inner.get("bazarr_version") or ""), ""
+
+
+def _probe_cleanuparr(service, values, client):
+    url = values[service.url.env]
+    response = _request(client, "GET", f"{url}/health")
+    _expect_ok(response, service, "CLEANUPARR_URL")
+    if "healthy" not in response.text.lower():
+        raise ProbeFailed("this URL does not look like Cleanuparr: check CLEANUPARR_URL")
+    response = _request(client, "GET", f"{url}/api/status",
+                        headers={"X-Api-Key": values["CLEANUPARR_API_KEY"]})
+    _expect_ok(response, service, f"CLEANUPARR_API_KEY ({service.key_help})")
+    data = _json(response, service.name)
+    version = str(data.get("version") or "") if isinstance(data, dict) else ""
+    return version, ""
+
+
+def _probe_trailarr(service, values, client):
+    url = values[service.url.env]
+    response = _request(client, "GET", f"{url}/api/v1/openapi.json")
+    _expect_ok(response, service, "TRAILARR_URL")
+    spec = _json(response, service.name)
+    info = spec.get("info") if isinstance(spec, dict) else None
+    if not isinstance(info, dict) or "trailarr" not in str(info.get("title", "")).lower():
+        raise ProbeFailed("this URL does not look like Trailarr: check TRAILARR_URL")
+    response = _request(client, "GET", f"{url}/api/v1/connections/",
+                        headers={"X-API-KEY": values["TRAILARR_API_KEY"]})
+    _expect_ok(response, service, f"TRAILARR_API_KEY ({service.key_help})")
+    return str(info.get("version") or ""), ""
+
+
 PROBES: dict[str, Callable] = {
     "sonarr": _probe_arr, "radarr": _probe_arr, "lidarr": _probe_arr, "prowlarr": _probe_arr,
     "bookshelf": _probe_arr, "qbittorrent": _probe_qbt_like, "rdtclient": _probe_qbt_like,
     "sabnzbd": _probe_sab, "jellyfin": _probe_jellyfin, "romm": _probe_romm,
     "gamevault": _probe_gamevault, "seerr": _probe_seerr,
+    "bazarr": _probe_bazarr, "cleanuparr": _probe_cleanuparr, "trailarr": _probe_trailarr,
 }
 
 
